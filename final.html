@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Biology Laboratory Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Shikhand&display=swap" rel="stylesheet">
+    <style>
+        /* Biology-themed styles: Orange gradients, clean layout, responsive */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #fff3e0, #ffe0b2);
+            color: #333;
+        }
+
+        .page {
+            display: none;
+            padding: 30px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid #ff9800;
+        }
+
+        /* Biology-themed background for page 2 and page 3: Cell-like bubble pattern */
+        .page#page2 .container,
+        .page#page3 .container {
+            background-color: #ffffff;
+            background-image: radial-gradient(circle, rgba(255, 152, 0, 0.1) 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e65100;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        /* Specific font for h1 elements, made bold */
+        #page1 h1,
+        #page2 h1,
+        #page3 h1 {
+            font-family: 'Shikhand', cursive;
+            font-weight: bold;
+        }
+
+        h2 {
+            color: #f57c00;
+            margin-top: 30px;
+        }
+
+        /* Specific font for h2 elements, made bold */
+        #page2 .borrow-icon,
+        #page2 .inventory-header,
+        #page2 .manage-icon {
+            font-family: 'Shikhand', cursive;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-radius: 25px;
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #e68900;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .small-btn {
+            padding: 3px 6px;
+            margin: 0 2px;
+            font-size: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #ff9800;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background: #fff3e0;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .borrow-form, .manage-form {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #ffe0b2;
+            display: none;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .borrow-form label, .manage-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .borrow-form input, .borrow-form select, .manage-form input, .manage-form select {
+            width: calc(100% - 24px);
+            margin-bottom: 10px;
+        }
+
+        .manage-form .inline-forms {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .manage-form .inline-forms > div {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .success {
+            color: #ff9800;
+            font-size: 14px;
+            margin-top: 5px;
+            animation: fadeIn 0.5s;
+        }
+
+        .info {
+            color: #1976d2;
+            font-size: 14px;
+            margin-top: 5px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .material-icon::before {
+            content: "🧬";
+            margin-right: 5px;
+        }
+
+        .borrow-icon::before {
+            content: "📋";
+        }
+
+        .manage-icon::before {
+            content: "⚙️";
+        }
+
+        .return-btn, .increase-btn, .decrease-btn {
+            background: #ff9800;
+            color: white;
+            padding: 3px 6px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .return-btn:hover, .increase-btn:hover, .decrease-btn:hover {
+            background: #e68900;
+        }
+
+        /* Modal for summary */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Print styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #reportsTable, #reportsTable * {
+                visibility: visible;
+            }
+            #reportsTable {
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            table {
+                font-size: 14px;
+            }
+            .manage-form .inline-forms {
+                flex-direction: column;
+            }
+            .nav {
+                justify-content: center;
+            }
+            .borrow-form, .manage-form {
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- PAGE 1: LOGIN -->
+<div class="page active" id="page1">
+    <div class="container">
+        <h1>🧬 BIOLOGY LABORATORY INVENTORY</h1>
+        <form onsubmit="login(event)">
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" required>
+
+            <button type="submit" class="btn" id="loginBtn">LOGIN</button>
+            <div id="loginError" class="error"></div>
+            <div id="loginMessage" class="info"></div>
+        </form>
+    </div>
+</div>
+
+<!-- PAGE 2: INVENTORY -->
+<div class="page" id="page2">
+    <div class="container">
+        <div class="nav">
+            <button class="btn" onclick="goToPage(1)">Logout</button>
+            <button class="btn" onclick="goToPage(3)">Reports</button>
+            <button class="btn" onclick="showSummary()">View Summary</button>
+        </div>
+
+        <h1>🧫 CELLTRACK: BIOLOGY LABORATORY</h1>
+
+        <h2 class="borrow-icon" onclick="toggleBorrowForm()" style="cursor: pointer;">▶ 📋 Borrow Form</h2>
+        <div class="borrow-form">
+            <form id="borrowForm" onsubmit="borrowItem(event)">
+                <label for="borrowerName">Borrower's Name:</label>
+                <input type="text" id="borrowerName" required>
+
+                <label for="grade">Grade:</label>
+                <input type="text" id="grade" required>
+
+                <label for="section">Section:</label>
+                <input type="text" id="section" required>
+
+                <label for="contactNumber">Contact Number:</label>
+                <input type="tel" id="contactNumber" required>
+
+                <label for="material">Material:</label>
+                <select id="material" required>
+                    <option value="">Select Material</option>
+                </select>
+
+                <label for="quantity">Quantity:</label>
+                <input type="number" id="quantity" min="1" required>
+
+                <label for="borrowDate">Date Borrowed (auto-set to today):</label>
+                <input type="date" id="borrowDate" required readonly>
+
+                <button type="submit" class="btn" style="margin-left: auto; display: block;">Borrow Item</button>
+                <div id="borrowError" class="error"></div>
+                <div id="borrowSuccess" class="success"></div>
+            </form>
+        </div>
+
+        <h2 class="manage-icon" onclick="toggleManageForm()" style="cursor: pointer;">▶ ⚙️ Manage Materials</h2>
+        <div class="manage-form">
+            <div class="inline-forms">
+                <div>
+                    <h3>Add New Material</h3>
+                    <form id="addMaterialForm" onsubmit="addMaterial(event)">
+                        <label for="newMaterialName">New Material Name:</label>
+                        <input type="text" id="newMaterialName" required>
+
+                        <label for="newMaterialTotal">Initial Total Quantity:</label>
+                        <input type="number" id="newMaterialTotal" min="0" required>
+
+                        <button type="submit" class="btn" style="margin-left: auto; display: block;">Add Material</button>
+                        <div id="addError" class="error"></div>
+                        <div id="addSuccess" class="success"></div>
+                    </form>
+                </div>
+                <div>
+                    <h3>Subtract from Existing Material (e.g., for Damage)</h3>
+                    <form id="subtractMaterialForm" onsubmit="subtractMaterial(event)">
+                        <label for="subtractMaterialName">Select Material:</label>
+                        <select id="subtractMaterialName" required>
+                            <option value="">Select Material</option>
+                        </select>
+
+                        <label for="subtractAmount">Amount to Subtract:</label>
+                        <input type="number" id="subtractAmount" min="1" required>
+
+                        <button type="submit" class="btn" style="margin-left: auto; display: block;">Subtract Quantity</button>
+                        <div id="subtractError" class="error"></div>
+                        <div id="subtractSuccess" class="success"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInventory" placeholder="Search materials..." onkeyup="filterInventory()">
+        </div>
+
+        <h2 class="inventory-header">Inventory Table</h2>
+        <table id="inventoryTable">
+            <thead>
+                <tr>
+                    <th class="material-icon">Materials</th>
+                    <th>Total Quantity</th>
+                    <th>Available</th>
+                    <th>Borrowed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PAGE 3: REPORTS -->
+<div class="page" id="page3">
+    <div class="container">
+        <div class="nav">
+            <button class="btn" onclick="goToPage(2)">Back to Inventory</button>
+        </div>
+
+        <h1>📊 REPORTS</h1>
+
+        <div class="search-bar">
+            <input type="text" id="searchReports" placeholder="Search by borrower, material, grade, section, or contact..." onkeyup="filterReports()">
+        </div>
+
+        <button class="btn" onclick="exportReports()">Export to CSV</button>
+        <button class="btn" onclick="printReports()">Print Reports</button>
+
+        <table id="reportsTable">
+            <thead>
+                <tr>
+                    <th>Borrower Name</th>
+                    <th>Grade</th>
+                    <th>Section</th>
+                    <th>Contact Number</th>
+                    <th>Borrowed Material</th>
+                    <th>Quantity</th>
+                    <th>Date Borrowed</th>
+                    <th>Date Returned</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for Summary -->
+<div id="summaryModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeSummary()">&times;</span>
+        <h2>Inventory Summary</h2>
+        <p id="summaryContent"></p>
+    </div>
+</div>
+
+<script>
+    // IndexedDB setup
+    const dbName = 'BiologyInventoryDB';
+    const dbVersion = 1;
+    let db;
+
+    // Open IndexedDB
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(dbName, dbVersion);
+            request.onupgradeneeded = (event) => {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains('inventory')) {
+                    db.createObjectStore('inventory', { keyPath: 'name' });
+                }
+                if (!db.objectStoreNames.contains('reports')) {
+                    db.createObjectStore('reports', { keyPath: 'id', autoIncrement: true });
+                }
+            };
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                resolve(db);
+            };
+            request.onerror = (event) => reject(event.target.error);
+        });
+    }
+
+    // Initial inventory data
+    const initialInventory = [
+        { name: "Microscope", total: 72, available: 72, borrowed: 0 },
+        { name: "Human torso model", total: 6, available: 6, borrowed: 0 },
+        { name: "Animal cell model", total: 6, available: 6, borrowed: 0 },
+        { name: "Plant cell model", total: 6, available: 6, borrowed: 0 },
+        { name: "DNA model", total: 6, available: 6, borrowed: 0 },
+        { name: "Animal mitosis model", total: 6, available: 6, borrowed: 0 },
+        { name: "Plant mitosis model", total: 6, available: 6, borrowed: 0 },
+        { name: "Human skeleton model", total: 6, available: 6, borrowed: 0 },
+        { name: "Beam balance with plasticware", total: 6, available: 6, borrowed: 0 },
+        { name: "Triple Beam balance", total: 18, available: 18, borrowed: 0 },
+        { name: "Large alcohol lamp", total: 48, available: 48, borrowed: 0 },
+        { name: "Mini alcohol lamp", total: 13, available: 13, borrowed: 0 },
+        { name: "Test tubes small", total: 71, available: 71, borrowed: 0 },
+        { name: "Test tubes large", total: 75, available: 75, borrowed: 0 },
+        { name: "Pyrex beaker 200 mL", total: 93, available: 93, borrowed: 0 },
+        { name: "Florence flask", total: 15, available: 15, borrowed: 0 },
+        { name: "Beaker (Pyrex 200 mL)", total: 106, available: 106, borrowed: 0 },
+        { name: "Beaker (Pyrex 1000 mL)", total: 20, available: 20, borrowed: 0 },
+        { name: "Beaker (Pyrex 500 mL)", total: 46, available: 46, borrowed: 0 },
+        { name: "Beaker (Pyrex 80 mL)", total: 62, available: 62, borrowed: 0 },
+        { name: "Beaker (Pyrex 150 mL)", total: 4, available: 4, borrowed: 0 },
+        { name: "Beaker (Pyrex 50 mL)", total: 2, available: 2, borrowed: 0 },
+        { name: "Beaker (Pyrex 250 mL)", total: 1, available: 1, borrowed: 0 },
+        { name: "Large mortar and pestle", total: 45, available: 45, borrowed: 0 },
+        { name: "Small mortar and pestle", total: 10, available: 10, borrowed: 0 },
+        { name: "Beaker tongs", total: 30, available: 30, borrowed: 0 }
+    ];
+
+    let inventory = [];
+    let reports = [];
+
+    // Load data from IndexedDB or initialize
+    async function loadData() {
+        try {
+            await openDB();
+            inventory = await getAllFromStore('inventory');
+            if (inventory.length === 0) {
+                for (const item of initialInventory) {
+                    await addToStore('inventory', item);
+                }
+                inventory = initialInventory.slice();
+            }
+            reports = await getAllFromStore('reports');
+        } catch (error) {
+            console.error('IndexedDB not supported, falling back to localStorage');
+            // Fallback to localStorage
+            inventory = JSON.parse(localStorage.getItem('inventory')) || initialInventory;
+            reports = JSON.parse(localStorage.getItem('reports')) || [];
+        }
+    }
+
+    // Helper functions for IndexedDB
+    function addToStore(storeName, data) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.put(data);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function getAllFromStore(storeName) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function updateInStore(storeName, data) {
+        return addToStore(storeName, data);
+    }
+
+    function deleteFromStore(storeName, key) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([storeName], 'readwrite');
+            const store = transaction.objectStore(storeName);
+            const request = store.delete(key);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // Save all inventory to IndexedDB
+    async function saveInventory() {
+        try {
+            for (const item of inventory) {
+                await updateInStore('inventory', item);
+            }
+        } catch (error) {
+            console.error('Error saving inventory:', error);
+        }
+    }
+
+    // Save all reports to IndexedDB
+    async function saveReports() {
+        try {
+            for (const report of reports) {
+                await addToStore('reports', report);
+            }
+        } catch (error) {
+            console.error('Error saving reports:', error);
+        }
+    }
+
+    // Page navigation function: Hides all pages, shows the target one, and populates data if needed
+    async function goToPage(pageNumber) {
+        const pages = document.querySelectorAll('.page');
+        pages.forEach(page => page.classList.remove('active'));
+        document.getElementById('page' + pageNumber).classList.add('active');
+        if (pageNumber === 1) {
+            // Auto-reload when logging out to reset to first page
+            setTimeout(() => location.reload(), 1000);
+        } else if (pageNumber === 2) {
+            await loadData();
+            populateInventory();
+            populateMaterialOptions();
+            populateSubtractOptions(); // Populate subtract dropdown
+            // Set borrowDate to today's date by default (read-only, so always current)
+            document.getElementById('borrowDate').value = new Date().toISOString().split('T')[0];
+        } else if (pageNumber === 3) {
+            await loadData();
+            populateReports();
+        }
+    }
+
+    // Login handler with notification
+    function login(event) {
+        event.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('loginError');
+        const messageDiv = document.getElementById('loginMessage');
+        const loginBtn = document.getElementById('loginBtn');
+
+        // Clear previous messages
+        errorDiv.textContent = '';
+        messageDiv.textContent = '';
+
+        // Disable button and show loading notification
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Logging in...';
+        messageDiv.textContent = 'Attempting to log in...';
+
+        // Simulate a short delay for UX (optional, but makes notification visible)
+        setTimeout(() => {
+            if (email === 'wagayway87@gmail.com' && password === 'ilovewagayway') {
+                messageDiv.textContent = 'Login successful! Redirecting...';
+                setTimeout(() => goToPage(2), 1000); // Redirect after 1 second
+            } else {
+                errorDiv.textContent = 'Invalid email or password.';
+                messageDiv.textContent = '';
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'LOGIN';
+            }
+        }, 500); // 0.5 second delay
+    }
+
+    // Toggle borrow form visibility
+    function toggleBorrowForm() {
+        const form = document.querySelector('.borrow-form');
+        const h2 = document.querySelector('h2.borrow-icon');
+        if (form.style.display === 'none' || form.style.display === '') {
+            form.style.display = 'block';
+            h2.innerHTML = '▼ 📋 Borrow Materials';
+        } else {
+            form.style.display = 'none';
+            h2.innerHTML = '▶ 📋 Borrow Materials';
+        }
+    }
+
+    // Toggle manage form visibility
+    function toggleManageForm() {
+        const form = document.querySelector('.manage-form');
+        const h2 = document.querySelector('h2.manage-icon');
+        if (form.style.display === 'none' || form.style.display === '') {
+            form.style.display = 'block';
+            h2.innerHTML = '▼ ⚙️ Manage Materials';
+        } else {
+            form.style.display = 'none';
+            h2.innerHTML = '▶ ⚙️ Manage Materials';
+        }
+    }
+
+    // Populates the material dropdown
+    function populateMaterialOptions() {
+        const select = document.getElementById('material');
+        select.innerHTML = '<option value="">Select Material</option>';
+        inventory.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.name;
+            option.textContent = item.name;
+            select.appendChild(option);
+        });
+    }
+
+    // Populates the subtract material dropdown
+    function populateSubtractOptions() {
+        const select = document.getElementById('subtractMaterialName');
+        select.innerHTML = '<option value="">Select Material</option>';
+        inventory.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.name;
+            option.textContent = item.name;
+            select.appendChild(option);
+        });
+    }
+
+    // Populates the inventory table with action buttons
+    function populateInventory() {
+        const tbody = document.querySelector('#inventoryTable tbody');
+        tbody.innerHTML = '';
+        inventory.forEach(item => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.name}</td>
+                <td>${item.total}</td>
+                <td>${item.available}</td>
+                <td>${item.borrowed}</td>
+                <td style="text-align: right;">
+                    <button class="increase-btn small-btn" onclick="increaseTotal('${item.name}')">+ Total</button>
+                    <button class="decrease-btn small-btn" onclick="decreaseTotal('${item.name}')">- Total</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Populates the reports table with return buttons
+    function populateReports() {
+        const tbody = document.querySelector('#reportsTable tbody');
+        tbody.innerHTML = '';
+        reports.forEach((report, index) => {
+            const returnBtn = report.returnDate ? '<span>Returned</span>' : `<button class="return-btn" onclick="returnItem(${index})">Return</button>`;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${report.borrower}</td>
+                <td>${report.grade}</td>
+                <td>${report.section}</td>
+                <td>${report.contactNumber}</td>
+                <td>${report.material}</td>
+                <td>${report.quantity}</td>
+                <td>${report.borrowDate}</td>
+                <td>${report.returnDate || 'Not Returned'}</td>
+                <td>${returnBtn}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Handles borrowing an item
+    async function borrowItem(event) {
+        event.preventDefault();
+        const borrower = document.getElementById('borrowerName').value.trim();
+        const grade = document.getElementById('grade').value.trim();
+        const section = document.getElementById('section').value.trim();
+        const contactNumber = document.getElementById('contactNumber').value.trim();
+        const material = document.getElementById('material').value;
+        const quantity = parseInt(document.getElementById('quantity').value);
+        // Always use today's date for borrowing (ignores user input since it's read-only)
+        const borrowDate = new Date().toISOString().split('T')[0];
+        const errorDiv = document.getElementById('borrowError');
+        const successDiv = document.getElementById('borrowSuccess');
+
+        // Validate borrower name: must not be empty or only spaces
+        if (!borrower || borrower.trim() === '') {
+            errorDiv.textContent = 'Borrower\'s name cannot be blank or only spaces.';
+            successDiv.textContent = '';
+            return;
+        }
+        if (!grade || grade.trim() === '') {
+            errorDiv.textContent = 'Grade cannot be blank or only spaces.';
+            successDiv.textContent = '';
+            return;
+        }
+        if (!section || section.trim() === '') {
+            errorDiv.textContent = 'Section cannot be blank or only spaces.';
+            successDiv.textContent = '';
+            return;
+        }
+        if (!contactNumber || contactNumber.trim() === '') {
+            errorDiv.textContent = 'Contact number cannot be blank or only spaces.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        if (quantity <= 0) {
+            errorDiv.textContent = 'Quantity must be greater than 0.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        const item = inventory.find(i => i.name === material);
+        if (!item) {
+            errorDiv.textContent = 'Invalid material selected.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        if (quantity > item.available) {
+            errorDiv.textContent = 'Not enough available quantity.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        // Update inventory
+        item.available -= quantity;
+        item.borrowed += quantity;
+        await saveInventory();
+
+        // Add to reports (no returnDate since field removed)
+        reports.push({ borrower, grade, section, contactNumber, material, quantity, borrowDate, returnDate: null });
+        await saveReports();
+
+        document.getElementById('borrowForm').reset();
+        // Reset borrowDate to today after reset (though read-only, ensures it's current)
+        document.getElementById('borrowDate').value = new Date().toISOString().split('T')[0];
+        errorDiv.textContent = '';
+        successDiv.textContent = 'Item borrowed successfully!';
+        setTimeout(() => {
+            successDiv.textContent = '';
+        }, 3000); // Clear success message after 3 seconds
+        populateInventory();
+        populateReports();
+    }
+
+    // Handles returning an item
+    async function returnItem(index) {
+        const returnDate = prompt('Enter return date (YYYY-MM-DD) or leave blank for today:', new Date().toISOString().split('T')[0]);
+        if (returnDate === null) return; // Cancelled
+
+        const actualReturnDate = returnDate.trim() || new Date().toISOString().split('T')[0];
+        reports[index].returnDate = actualReturnDate;
+        await saveReports();
+
+        // Update inventory
+        const report = reports[index];
+        const item = inventory.find(i => i.name === report.material);
+        if (item) {
+            item.available += report.quantity;
+            item.borrowed -= report.quantity;
+            await saveInventory();
+        }
+
+        populateInventory(); // Update table
+        populateReports();
+        alert('Item returned successfully!');
+    }
+
+    // Add a new material
+    async function addMaterial(event) {
+        event.preventDefault();
+        const name = document.getElementById('newMaterialName').value.trim();
+        const total = parseInt(document.getElementById('newMaterialTotal').value);
+        const errorDiv = document.getElementById('addError');
+        const successDiv = document.getElementById('addSuccess');
+
+        if (!name || total < 0) {
+            errorDiv.textContent = 'Invalid name or quantity.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        if (inventory.find(i => i.name === name)) {
+            errorDiv.textContent = 'Material already exists.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        const newItem = { name, total, available: total, borrowed: 0 };
+        inventory.push(newItem);
+        await saveInventory();
+
+        document.getElementById('addMaterialForm').reset();
+        errorDiv.textContent = '';
+        successDiv.textContent = 'Material added successfully!';
+        setTimeout(() => {
+            successDiv.textContent = '';
+        }, 3000); // Clear success message after 3 seconds
+        populateInventory();
+        populateMaterialOptions();
+        populateSubtractOptions();
+    }
+
+    // Subtract quantity from an existing material (e.g., for damage)
+    async function subtractMaterial(event) {
+        event.preventDefault();
+        const name = document.getElementById('subtractMaterialName').value;
+        const amount = parseInt(document.getElementById('subtractAmount').value);
+        const errorDiv = document.getElementById('subtractError');
+        const successDiv = document.getElementById('subtractSuccess');
+
+        if (amount <= 0) {
+            errorDiv.textContent = 'Amount must be greater than 0.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        const item = inventory.find(i => i.name === name);
+        if (!item) {
+            errorDiv.textContent = 'Invalid material selected.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        if (amount > item.available) {
+            errorDiv.textContent = 'Cannot subtract more than available quantity.';
+            successDiv.textContent = '';
+            return;
+        }
+
+        // Update inventory
+        item.total -= amount;
+        item.available -= amount;
+        if (item.total < 0) item.total = 0;
+        if (item.available < 0) item.available = 0;
+        await saveInventory();
+
+        document.getElementById('subtractMaterialForm').reset();
+        errorDiv.textContent = '';
+        successDiv.textContent = 'Quantity subtracted successfully!';
+        setTimeout(() => {
+            successDiv.textContent = '';
+        }, 3000); // Clear success message after 3 seconds
+        // Auto-reload after successful subtraction
+        setTimeout(() => location.reload(), 1000);
+    }
+
+       // Increase total quantity for a material
+    async function increaseTotal(name) {
+        const amount = parseInt(prompt('Enter amount to add to total:', '1'));
+        if (isNaN(amount) || amount <= 0) return;
+
+        const item = inventory.find(i => i.name === name);
+        if (item) {
+            item.total += amount;
+            item.available += amount; // Assuming new stock is available
+            await saveInventory();
+            populateInventory();
+        }
+    }
+
+    // Decrease total quantity for a material (e.g., for damage/loss)
+    async function decreaseTotal(name) {
+        const amount = parseInt(prompt('Enter amount to subtract from total:', '1'));
+        if (isNaN(amount) || amount <= 0) return;
+
+        const item = inventory.find(i => i.name === name);
+        if (item) {
+            if (amount > item.available) {
+                alert('Cannot decrease more than available quantity.');
+                return;
+            }
+            item.total -= amount;
+            item.available -= amount;
+            if (item.total < 0) item.total = 0;
+            if (item.available < 0) item.available = 0;
+            await saveInventory();
+            populateInventory();
+        }
+    }
+
+    // Filter inventory table
+    function filterInventory() {
+        const input = document.getElementById('searchInventory').value.toLowerCase();
+        const rows = document.querySelectorAll('#inventoryTable tbody tr');
+        rows.forEach(row => {
+            const material = row.cells[0].textContent.toLowerCase();
+            row.style.display = material.includes(input) ? '' : 'none';
+        });
+    }
+
+    // Filter reports table
+    function filterReports() {
+        const input = document.getElementById('searchReports').value.toLowerCase();
+        const rows = document.querySelectorAll('#reportsTable tbody tr');
+        rows.forEach(row => {
+            const borrower = row.cells[0].textContent.toLowerCase();
+            const grade = row.cells[1].textContent.toLowerCase();
+            const section = row.cells[2].textContent.toLowerCase();
+            const contact = row.cells[3].textContent.toLowerCase();
+            const material = row.cells[4].textContent.toLowerCase();
+            row.style.display = (borrower.includes(input) || grade.includes(input) || section.includes(input) || contact.includes(input) || material.includes(input)) ? '' : 'none';
+        });
+    }
+
+    // Export reports to CSV
+    function exportReports() {
+        let csv = 'Borrower Name,Grade,Section,Contact Number,Borrowed Material,Quantity,Date Borrowed,Date Returned\n';
+        reports.forEach(report => {
+            csv += `"${report.borrower}","${report.grade}","${report.section}","${report.contactNumber}","${report.material}",${report.quantity},${report.borrowDate},${report.returnDate || 'Not Returned'}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'biology_reports.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // Show inventory summary modal
+    function showSummary() {
+        const totalItems = inventory.reduce((sum, item) => sum + item.total, 0);
+        const borrowedItems = inventory.reduce((sum, item) => sum + item.borrowed, 0);
+        const availableItems = inventory.reduce((sum, item) => sum + item.available, 0);
+        const content = `
+            <strong>Total Materials:</strong> ${inventory.length}<br>
+            <strong>Total Quantity:</strong> ${totalItems}<br>
+            <strong>Available Quantity:</strong> ${availableItems}<br>
+            <strong>Borrowed Quantity:</strong> ${borrowedItems}
+        `;
+        document.getElementById('summaryContent').innerHTML = content;
+        document.getElementById('summaryModal').style.display = 'block';
+    }
+
+    // Close inventory summary modal
+    function closeSummary() {
+        document.getElementById('summaryModal').style.display = 'none';
+    }
+
+    // Print reports
+    function printReports() {
+        window.print();
+    }
+</script>
+
+</body>
+</html>
+        
